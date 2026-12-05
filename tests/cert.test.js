@@ -199,7 +199,7 @@ describe('renewCert', () => {
     await cert.renewCert({ refid: 'ref001' });
     expect(mockClient.post).toHaveBeenCalledWith(
       '/api/v2/system/certificate/renew',
-      { id: 'ref001' }
+      { certref: 'ref001' }
     );
   });
 
@@ -208,7 +208,7 @@ describe('renewCert', () => {
     await cert.renewCert({ name: 'wildcard.bub.lan' });
     expect(mockClient.post).toHaveBeenCalledWith(
       '/api/v2/system/certificate/renew',
-      { id: 'ref001' }
+      { certref: 'ref001' }
     );
   });
 });
