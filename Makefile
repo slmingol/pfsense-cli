@@ -619,6 +619,19 @@ dhcp-delete: ## Delete a DHCP static mapping (IFACE= MAC=)
 	fi
 	@$(CLI) dhcp:delete --interface "$(IFACE)" --mac "$(MAC)"
 
+dhcp-wol: ## Wake a device via WoL or ADB (HOSTNAME= or IP= or MAC=; ADB=1 for ADB wake)
+	@if [ -z "$(HOSTNAME)" ] && [ -z "$(IP)" ] && [ -z "$(MAC)" ]; then \
+		echo "Error: HOSTNAME, IP, or MAC is required"; \
+		echo "Usage: make dhcp-wol HOSTNAME=mydevice"; \
+		echo "       make dhcp-wol HOSTNAME=mydevice ADB=1"; \
+		exit 1; \
+	fi
+	@$(CLI) dhcp:wol \
+		$(if $(HOSTNAME),--hostname "$(HOSTNAME)") \
+		$(if $(IP),--ip "$(IP)") \
+		$(if $(MAC),--mac "$(MAC)") \
+		$(if $(ADB),--adb)
+
 cert-renew-wildcard: ## Renew wildcard cert via acme.sh and import into pfSense (DOMAIN= CERT_NAME= [DNS_HOOK=dns_cf])
 	@if [ -z "$(DOMAIN)" ] || [ -z "$(CERT_NAME)" ]; then \
 		echo "Error: DOMAIN and CERT_NAME are required"; \

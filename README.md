@@ -1000,9 +1000,20 @@ make dhcp-update IFACE=lan MAC=aa:bb:cc:dd:ee:ff IP=192.168.7.51 HOSTNAME_VAL=ne
 
 # Delete a mapping
 make dhcp-delete IFACE=lan MAC=aa:bb:cc:dd:ee:ff
+
+# Wake a device via WoL magic packet (looks up MAC from DHCP static mapping)
+make dhcp-wol HOSTNAME=tcl43-tv-eth
+make dhcp-wol IP=192.168.40.36
+make dhcp-wol MAC=38:26:56:19:89:6c
+
+# Wake via ADB instead of WoL (for devices that don't support WoL, e.g. Google TV)
+# Requires adb in PATH; device must have wireless debugging enabled
+make dhcp-wol HOSTNAME=tcl43-tv-eth ADB=1
 ```
 
 Interface names match pfSense convention (`lan`, `opt2`, `opt3`, etc.). Changes are applied immediately via `dhcp_server/apply` after each mutation.
+
+`dhcp:wol` looks up the MAC and derives the subnet broadcast address from the pfSense interface config automatically. The `--adb` flag connects to the device on port 5555 and sends `KEYCODE_WAKEUP` — useful for Android/Google TV devices that do not support Wake-on-LAN.
 
 ### Configuration History
 
