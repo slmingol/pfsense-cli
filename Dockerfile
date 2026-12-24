@@ -1,4 +1,6 @@
-FROM node:26-alpine
+FROM node:26-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends adb && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 

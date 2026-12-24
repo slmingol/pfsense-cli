@@ -17,8 +17,10 @@ else
   CONTAINER_RUNTIME :=
 endif
 
+ADB_KEYS_MOUNT := $(if $(wildcard $(HOME)/.android/adbkey),-v $(HOME)/.android:/root/.android:ro)
+
 ifneq ($(CONTAINER_RUNTIME),)
-  CLI := $(CONTAINER_RUNTIME) run --rm --env-file .env pfsense-cli
+  CLI := $(CONTAINER_RUNTIME) run --rm --env-file .env $(ADB_KEYS_MOUNT) pfsense-cli
   _IMAGE_CHECK := $(shell $(CONTAINER_RUNTIME) image inspect pfsense-cli >/dev/null 2>&1 || \
                     $(CONTAINER_RUNTIME) build -t pfsense-cli . >/dev/null 2>&1)
 else
