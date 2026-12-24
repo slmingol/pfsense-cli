@@ -12,7 +12,7 @@ const { listAliases, createOrUpdateAlias, addAliasHost, removeAliasHost, deleteA
 const { rotateNordVPNWG, printNordVPNCreds, listNordVPNServers, teardownNordVPNWG } = require('./lib/nordvpn');
 const { bulkImport, bulkExport } = require('./lib/bulk');
 const { listCerts, importCert, deleteCert, renewCert, checkCerts } = require('./lib/cert');
-const { listStaticMappings, addStaticMapping, updateStaticMapping, deleteStaticMapping } = require('./lib/dhcp');
+const { listStaticMappings, addStaticMapping, updateStaticMapping, deleteStaticMapping, sendWol } = require('./lib/dhcp');
 const { showOptics } = require('./lib/optics');
 const { listConfigHistory, pruneConfigHistory } = require('./lib/config');
 const { backupStatus, backupNow, backupInstall, writeUsbRecovery, backupCachePkgs } = require('./lib/backup');
@@ -961,6 +961,23 @@ program
   .action(async (options) => {
     try {
       await deleteStaticMapping({ iface: options.interface, mac: options.mac });
+    } catch (error) {
+      console.error('Error:', error.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('dhcp:wol')
+  .description('Send Wake-on-LAN magic packet — look up MAC from DHCP static mapping by hostname or IP')
+  .option('-H, --hostname <name>',  'Hostname from DHCP static mapping (e.g. tcl43-tv-eth)')
+  .option('-a, --ip <ip>',          'IP address from DHCP static mapping')
+  .option('-m, --mac <mac>',        'MAC address (skips DHCP lookup)')
+  .action(async (options) => {
+    try {
+      if (!options.hostname && !options.ip && !options.mac)
+        throw new Error('Provide --hostname, --ip, or --mac');
+      await sendWol({ mac: options.mac, ip: options.ip, hostname: options.hostname });
     } catch (error) {
       console.error('Error:', error.message);
       process.exit(1);
