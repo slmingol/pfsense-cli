@@ -973,11 +973,12 @@ program
   .option('-H, --hostname <name>',  'Hostname from DHCP static mapping (e.g. tcl43-tv-eth)')
   .option('-a, --ip <ip>',          'IP address from DHCP static mapping')
   .option('-m, --mac <mac>',        'MAC address (skips DHCP lookup)')
+  .option('--adb',                  'Wake via ADB (adb keyevent KEYCODE_WAKEUP) instead of WoL magic packet — requires adb in PATH')
   .action(async (options) => {
     try {
       if (!options.hostname && !options.ip && !options.mac)
         throw new Error('Provide --hostname, --ip, or --mac');
-      await sendWol({ mac: options.mac, ip: options.ip, hostname: options.hostname });
+      await sendWol({ mac: options.mac, ip: options.ip, hostname: options.hostname, adb: options.adb });
     } catch (error) {
       console.error('Error:', error.message);
       process.exit(1);
