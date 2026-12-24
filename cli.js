@@ -6,6 +6,7 @@ const { listEntries, addEntry, updateEntry, deleteEntry, addAlias, deleteAlias: 
 const { listBackends, addBackend, deleteBackend, addFrontendRoute, deleteFrontendRoute, fixBackendDnsAddresses, fixBackendIpAddresses, inspectBackend, disableBackendResolver, restartHaproxy, auditBackends, listFrontends, addFrontend, deleteFrontend, assignFrontendCert, setBackendTimeouts } = require('./lib/haproxy');
 const { listTunnels, applyProtonVPN, teardownProtonVPN } = require('./lib/wireguard');
 const { listAliases, createOrUpdateAlias, addAliasHost, removeAliasHost, deleteAlias,
+        syncAliases, exportAliasConfig,
         listRules, addRule, deleteRule, updateRule,
         listPortForwards, addPortForward, deletePortForward } = require('./lib/firewall');
 const { rotateNordVPNWG, printNordVPNCreds, listNordVPNServers, teardownNordVPNWG } = require('./lib/nordvpn');
@@ -845,6 +846,35 @@ program
   .action(async (options) => {
     try {
       await deleteAlias({ name: options.name });
+    } catch (error) {
+      console.error('Error:', error.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('fw-alias:sync')
+  .description('Sync aliases.yml declarative config to pfSense (dry-run by default)')
+  .option('-f, --file <path>',  'Path to aliases.yml', 'aliases.yml')
+  .option('-n, --name <name>',  'Sync only this alias')
+  .option('--apply',            'Push changes to pfSense (default is dry-run)', false)
+  .action(async (options) => {
+    try {
+      await syncAliases({ file: options.file, dryRun: !options.apply, name: options.name });
+    } catch (error) {
+      console.error('Error:', error.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('fw-alias:export-config')
+  .description('Export current pfSense aliases to aliases.yml declarative config')
+  .option('-f, --file <path>',   'Output file path (- for stdout)', 'aliases.yml')
+  .option('--filter <text>',     'Filter by alias name (substring)')
+  .action(async (options) => {
+    try {
+      await exportAliasConfig({ file: options.file, filter: options.filter });
     } catch (error) {
       console.error('Error:', error.message);
       process.exit(1);

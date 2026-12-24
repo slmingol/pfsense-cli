@@ -1,0 +1,444 @@
+# pfSense firewall alias source of truth.
+# Edit here, then run: pfsense fw-alias:sync [--apply]
+# IMPORTANT: Static IPs only. Hostnames cause filterdns wipeout risk.
+#   Add FQDN in the detail field for reference.
+AllExceptCamera:
+  description: All - Camera
+  type: network
+  entries:
+    - ip: 192.168.7.1/24
+      detail: LAN1
+    - ip: 192.168.13.1/24
+      detail: Parent
+    - ip: 192.168.20.1/24
+      detail: Kid
+    - ip: 192.168.40.1/24
+      detail: IOT
+    - ip: 10.1.50.1/24
+      detail: Guest
+    - ip: 172.16.13.1/24
+      detail: VPN OVPN
+    - ip: 192.168.8.1/24
+      detail: LAN2
+    - ip: 172.16.14.1/24
+      detail: VPN WG
+    - ip: fd99:2eb8:362c::/122
+      detail: VPN WG ipv6
+AllExceptGuest:
+  description: All -- Guest
+  type: network
+  entries:
+    - ip: 192.168.7.1/24
+      detail: LAN1
+    - ip: 192.168.13.1/24
+      detail: Parent
+    - ip: 192.168.20.1/24
+      detail: Kid
+    - ip: 192.168.30.1/24
+      detail: Camera
+    - ip: 192.168.40.1/24
+      detail: IoT
+    - ip: 172.16.13.1/24
+      detail: OVPN
+    - ip: 192.168.8.1/24
+      detail: LAN2
+    - ip: 172.16.14.1/24
+      detail: VPN WG
+    - ip: fd99:2eb8:362c::/122
+      detail: VPN WG ipv6
+AllExceptIoT:
+  description: All - IoT
+  type: network
+  entries:
+    - ip: 192.168.7.1/24
+      detail: LAN1
+    - ip: 192.168.13.1/24
+      detail: Parent
+    - ip: 192.168.20.1/24
+      detail: Kid
+    - ip: 192.168.30.1/24
+      detail: Camera
+    - ip: 10.1.50.1/24
+      detail: Guest
+    - ip: 172.16.13.1/24
+      detail: OVPN
+    - ip: 192.168.8.1/24
+      detail: LAN2
+    - ip: 172.16.14.1/24
+      detail: VPN WG
+    - ip: fd99:2eb8:362c::/122
+      detail: VPN WG ipv6
+AllMyNets:
+  description: All My Networks (ipv4/ipv6)
+  type: network
+  entries:
+    - ip: 192.168.7.0/24
+      detail: LAN1
+    - ip: 192.168.13.0/24
+      detail: PARENT
+    - ip: 2605:a601:91a2:2f00::/64
+      detail: LAN1
+    - ip: 2605:a601:91a2:2f13::/64
+      detail: PARENT
+    - ip: 192.168.20.0/24
+      detail: KID
+    - ip: 192.168.30.0/24
+      detail: CAMERA
+    - ip: 192.168.40.0/24
+      detail: IOT
+    - ip: 192.168.50.0/24
+      detail: GUEST
+    - ip: 192.168.8.0/24
+      detail: LAN2
+    - ip: 2605:a601:a6eb:b300::/64
+      detail: LAN1
+    - ip: 2605:a601:a6eb:b30c::/64
+      detail: PARENT
+    - ip: 2605:a601:a6eb:b320::/64
+      detail: KID
+    - ip: 2605:a601:a6eb:b330::/64
+      detail: CAMERA
+    - ip: 2605:a601:a6eb:b340::/64
+      detail: IOT
+    - ip: 2605:a601:a6eb:b350::/64
+      detail: GUEST
+    - ip: 172.16.14.1/24
+      detail: VPN WG
+    - ip: fd99:2eb8:362c::/122
+      detail: VPN WG ipv6
+ChromeCastDevices:
+  description: "Chromecast and Google streaming/hub devices"
+  type: host
+  entries:
+    - ip: 192.168.40.36
+      detail: tcl43-tv-eth.bub.lan
+    - ip: 192.168.40.34
+      detail: g-nesthub-ki1.bub.lan
+    - ip: 192.168.40.32
+      detail: g-nesthub-br1.bub.lan
+    - ip: 192.168.40.24
+      detail: g-nesthub-of1.bub.lan
+    - ip: 192.168.40.23
+      detail: g-nestmini-gr1.bub.lan
+    - ip: 192.168.40.21
+      detail: g-nesthubmax-lv1.bub.lan
+    - ip: 192.168.40.20
+      detail: g-nesthub-br2.bub.lan
+    - ip: 192.168.40.13
+      detail: tcl49-tv-wifi.bub.lan
+    - ip: 192.168.40.15
+      detail: g-streamer-lv1.bub.lan
+    - ip: 192.168.40.17
+      detail: g-nesthubmax-sa1.bub.lan
+ChromeCastPorts:
+  description: Chromecast Ports
+  type: port
+  entries:
+    - ip: "5553"
+      detail: Entry added Wed, 22 Nov 2023 10:50:24 -0500
+    - ip: "8008"
+      detail: Entry added Wed, 22 Nov 2023 10:50:24 -0500
+    - ip: "8009"
+      detail: Entry added Wed, 22 Nov 2023 10:50:24 -0500
+    - ip: "1900"
+      detail: Entry added Wed, 22 Nov 2023 12:13:18 -0500
+    - ip: "32768:61000"
+      detail: Entry added Wed, 22 Nov 2023 12:14:38 -0500
+JellyfinDevices:
+  description: Jellyfin Devices
+  type: host
+  entries:
+    - ip: 192.168.7.30
+      detail: Jellyfin Server watcher/br2 (watcher.bub.lan / jellyfinbr2.bub.lan)
+    - ip: 192.168.7.13
+      detail: Jellyfin Server ghost-files/br1 (ghost-files.bub.lan / jellyfinbr1.bub.lan)
+    - ip: 192.168.7.40
+      detail: Jellyfin Server orangepi5/br4 (jellyfin.bub.lan / jellyfinbr4.bub.lan)
+    - ip: 192.168.7.11
+      detail: orangepi5.bub.lan
+JellyfinPorts:
+  description: Jellyfin Ports
+  type: port
+  entries:
+    - ip: "8096"
+      detail: http
+    - ip: "28096"
+      detail: http
+    - ip: "1900"
+      detail: udp
+    - ip: "9696"
+      detail: Entry added Sun, 09 Nov 2025 11:37:11 -0500
+    - ip: "5055"
+      detail: Entry added Sun, 09 Nov 2025 11:37:11 -0500
+    - ip: "8443"
+      detail: Entry added Sun, 09 Nov 2025 11:37:11 -0500
+    - ip: "8989"
+      detail: Entry added Sun, 09 Nov 2025 11:47:03 -0500
+    - ip: "7878"
+      detail: Entry added Sun, 09 Nov 2025 11:47:03 -0500
+KidDevices:
+  description: Kid Devices for access to NAS
+  type: host
+  entries:
+    - ip: 192.168.20.25
+      detail: Emily Laptop (greeneggs.bub.lan)
+    - ip: 192.168.20.24
+      detail: AFHS Mac Mini (apexs-mac-mini.bub.lan)
+    - ip: 192.168.20.26
+      detail: AFHS MBP (afhss-mbp.bub.lan)
+    - ip: 192.168.20.31
+      detail: Ethan Laptop (existential.bub.lan)
+    - ip: 192.168.20.36
+      detail: Ethan iphone (iphone12-easm.bub.lan)
+LAN_Parent:
+  description: LAN & Parent
+  type: network
+  entries:
+    - ip: 192.168.13.0/24
+      detail: Parent
+    - ip: 192.168.7.0/24
+      detail: LAN1
+    - ip: 2605:a601:a6eb:b30c::/64
+      detail: Parent
+    - ip: 2605:a601:a6eb:b300::/64
+      detail: LAN
+    - ip: 192.168.8.0/24
+      detail: LAN2
+RetroPies:
+  description: RetroPie Devices
+  type: host
+  entries:
+    - ip: 192.168.20.22
+      detail: retropie2-br-eth (retropie2-br-eth.bub.lan)
+    - ip: 192.168.20.28
+      detail: retropie1-lv-wifi
+    - ip: 192.168.20.4
+      detail: retropie2-br-wifi
+    - ip: 192.168.40.31
+      detail: retropie1-lv-eth (retropie1-lv-eth.bub.lan)
+    - ip: 2605:a601:a695:bc20::1000
+      detail: retropie2-br-eth ipv6
+    - ip: 2605:a601:a695:bc00::2000
+      detail: retropie1-lv-eth ipv6
+    - ip: 2605:a601:a695:bc20::2010
+      detail: retropie1-lv-wifi ipv6
+PiHoleDNS:
+  description: PiHole DNS Server Addresses
+  type: host
+  entries:
+    - ip: 192.168.7.85
+      detail: pi-hole1 (pi-hole1.bub.lan)
+    - ip: 2605:a601:a6eb:b300::1a94
+      detail: pi-hole1 ipv6 (pi-hole1.bub.lan)
+    - ip: 192.168.7.17
+      detail: pi-hole2 (pi-hole2.bub.lan)
+    - ip: 192.168.7.15
+      detail: pi-hole3 (pi-hole3.bub.lan)
+    - ip: 192.168.7.12
+      detail: pi-hole4 (pi-hole4.bub.lan)
+    - ip: 2605:a601:a6eb:b300::3000
+      detail: pi-hole4 ipv6 (pi-hole4.bub.lan)
+    - ip: 2605:a601:a6eb:b300::4200
+      detail: pi-hole2 ipv6 (pi-hole2.bub.lan)
+    - ip: 2605:a601:a6eb:b300::1000
+      detail: pi-hole3 ipv6 (pi-hole3.bub.lan)
+Printers:
+  description: Printers
+  type: host
+  entries:
+    - ip: 192.168.13.13
+      detail: brother printer (mfc-printer1.bub.lan)
+PrivateCIDRs:
+  description: RFC1918 & RFC4193 (IPv4/6)
+  type: network
+  entries:
+    - ip: 10.0.0.0/8
+      detail: 10.0.0.0 - 10.255.255.255
+    - ip: 172.16.0.0/12
+      detail: 172.16.0.0 - 172.31.255.255
+    - ip: 192.168.0.0/16
+      detail: 192.168.0.0 - 192.168.255.255
+    - ip: fc00::/7
+      detail: "fc00:: - fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+RouteThroughVPNs:
+  description: RouteThroughVPNs
+  type: host
+  entries:
+    - ip: 192.168.7.17
+      detail: pi-hole2.bub.lan
+    - ip: 2605:a601:a6eb:b300::4200
+      detail: pi-hole2 ipv6 (pi-hole2.bub.lan)
+    - ip: 192.168.7.15
+      detail: pi-hole3.bub.lan
+    - ip: 2605:a601:a6eb:b300::1000
+      detail: pi-hole3 ipv6 (pi-hole3.bub.lan)
+    - ip: 192.168.7.31
+      detail: pi-tor-01.bub.lan
+    - ip: 2605:a601:813d:dc00::845a
+      detail: pi-tor-01 ipv6 (pi-tor-01.bub.lan)
+SambaPorts:
+  description: Samba Ports
+  type: port
+  entries:
+    - ip: "137"
+      detail: NetBIOS Name Resolution (UDP)
+    - ip: "138"
+      detail: NetBIOS Datagram Service (UDP)
+    - ip: "139"
+      detail: NetBIOS Session Service (TCP)
+    - ip: "445"
+      detail: SMB (TCP)
+WatcherNAS:
+  description: watcher SMB
+  type: host
+  entries:
+    - ip: 192.168.7.30
+      detail: watcher.bub.lan
+    - ip: 2605:a601:a6eb:b300::14ba
+      detail: watcher.bub.lan
+GhostfilesNAS:
+  description: ghost-files SMB
+  type: host
+  entries:
+    - ip: 192.168.7.13
+      detail: ghost-files.bub.lan
+SynergyServer:
+  description: "Synergy/Barrier KVM server"
+  type: host
+  entries:
+    - ip: 192.168.7.34
+      detail: pivot ipv4 (wired) | pivot.bub.lan
+    - ip: 2605:a601:a6eb:b300::1900
+      detail: pivot ipv6
+EntertainmentDevices:
+  description: "*arr Devices"
+  type: host
+  entries:
+    - ip: seerr.lamolabs.org
+      detail: Entry added Fri, 21 Feb 2025 20:08:16 -0500
+    - ip: radarr.lamolabs.org
+      detail: Entry added Fri, 21 Feb 2025 20:08:16 -0500
+    - ip: sonarr.lamolabs.org
+      detail: Entry added Fri, 21 Feb 2025 20:08:16 -0500
+    - ip: jellyfin.lamolabs.org
+      detail: Entry added Fri, 21 Feb 2025 20:08:16 -0500
+    - ip: jellyfinbr2.lamolabs.org
+      detail: Entry added Fri, 21 Feb 2025 20:08:16 -0500
+    - ip: prowlarr.lamolabs.org
+      detail: Entry added Fri, 21 Feb 2025 20:08:16 -0500
+    - ip: bazarr.lamolabs.org
+      detail: Entry added Tue, 11 Mar 2025 19:29:44 -0400
+    - ip: jellystat.lamolabs.org
+      detail: Entry added Sat, 15 Mar 2025 01:00:22 -0400
+    - ip: jellyfinbr1.lamolabs.org
+      detail: Entry added Sun, 25 May 2025 05:33:30 -0400
+    - ip: jellyfinbr3.lamolabs.org
+      detail: Entry added Sun, 25 May 2025 05:33:30 -0400
+    - ip: jellyfinbr4.lamolabs.org
+      detail: Entry added Fri, 12 Dec 2025 21:26:49 -0500
+NFSPorts:
+  description: NFS Ports
+  type: port
+  entries:
+    - ip: "111"
+      detail: RPC Service (TCP/UDP) - https://www.speedguide.net/port.php?port=111
+    - ip: "2049"
+      detail: NFS (TCP/UDP) - https://www.speedguide.net/port.php?port=2049
+    - ip: "2195"
+      detail: NVS related - https://www.speedguide.net/port.php?port=2195
+HDHomeRunPorts:
+  description: HDHomerun Ports
+  type: port
+  entries:
+    - ip: "5353"
+      detail: Entry added Sat, 08 Nov 2025 19:21:17 -0500
+    - ip: "65001"
+      detail: Entry added Sat, 08 Nov 2025 19:21:17 -0500
+    - ip: "80"
+      detail: Entry added Sat, 08 Nov 2025 19:40:19 -0500
+    - ip: "554"
+      detail: Entry added Sat, 08 Nov 2025 19:40:50 -0500
+    - ip: "5004"
+      detail: Entry added Sat, 08 Nov 2025 19:40:50 -0500
+    - ip: "5002"
+      detail: Entry added Sat, 08 Nov 2025 20:46:15 -0500
+    - ip: "443"
+      detail: Entry added Sun, 09 Nov 2025 14:58:14 -0500
+HDHomeRunDevices:
+  description: HDHomeRun Devices
+  type: host
+  entries:
+    - ip: 192.168.7.50
+      detail: hdhr-hdtv-01 (LAN - 192.168.7.50)
+    - ip: 192.168.40.50
+      detail: hdhr-hdtv-01.bub.lan (IoT - 192.168.40.50)
+LittleWillowNAS:
+  description: little-willow SMB
+  type: host
+  entries:
+    - ip: 192.168.13.6
+      detail: little-willow.bub.lan
+    - ip: 2605:a601:813d:dc0c::4000
+      detail: little-willow.bub.lan
+NexusArtifacts:
+  description: Nexus Servers Artifacts Devices
+  type: host
+  entries:
+    - ip: 192.168.7.38
+      detail: nexus.bub.lan
+NexusPorts:
+  description: Nexus Ports
+  type: port
+  entries:
+    - ip: "8081"
+      detail: dashboard UI
+    - ip: "8082"
+      detail: docker
+    - ip: "8083"
+      detail: ghcr.io
+    - ip: "8084"
+      detail: gcp
+    - ip: "8085"
+      detail: azure
+    - ip: "8086"
+      detail: quay
+    - ip: "8087"
+      detail: docker-group (meta repo)
+RouteThroughNordVPN_WG:
+  description: Kill-switch hosts routed via NordVPN WireGuard
+  type: host
+  entries:
+    - ip: 192.168.7.6
+      detail: pi-vpn.bub.lan
+    - ip: 2605:a601:8124:f200::1d0a
+      detail: pi-vpn ipv6 (pi-vpn.bub.lan)
+LocalVLANs:
+  description: Local VLAN CIDRs
+  type: network
+  entries:
+    - ip: 192.168.7.0/24
+      detail: Entry added Wed, 15 Jul 2026 20:21:48 -0400
+    - ip: 192.168.13.0/24
+      detail: Entry added Wed, 15 Jul 2026 20:21:48 -0400
+    - ip: 192.168.20.0/24
+      detail: Entry added Wed, 15 Jul 2026 20:21:48 -0400
+    - ip: 192.168.30.0/24
+      detail: Entry added Wed, 15 Jul 2026 20:21:48 -0400
+    - ip: 192.168.40.0/24
+      detail: Entry added Wed, 15 Jul 2026 20:21:48 -0400
+    - ip: 192.168.50.0/24
+      detail: Entry added Wed, 15 Jul 2026 20:21:48 -0400
+SteamSunshinePorts:
+  description: Steam/Sunshine Ports (Gaming)
+  type: port
+  entries:
+    - ip: "47984"
+      detail: Sunshine Steam
+    - ip: "47989"
+      detail: Sunshine Steam
+    - ip: "47990"
+      detail: Sunshine Steam
+    - ip: "48010"
+      detail: Sunshine Steam
+    - ip: "47998:48000"
+      detail: Sunshine Steam (UDP)
