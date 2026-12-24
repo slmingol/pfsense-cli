@@ -1,3 +1,21 @@
+## [1.17.0](https://github.com/slmingol/pfsense-cli/compare/v1.16.1...v1.17.0) (2026-12-24)
+
+### Features
+
+* **dhcp:** add --adb flag to dhcp:wol for ADB-based wake ([0684b62](https://github.com/slmingol/pfsense-cli/commit/0684b62a2adf4f62d6bf75040f309536c73d921a))
+* **dhcp:** add dhcp:wol command for Wake-on-LAN via DHCP static mapping ([cb9fcae](https://github.com/slmingol/pfsense-cli/commit/cb9fcae64c776104d67fcbad03c401dc6a337369))
+* **docker:** switch to node:26-slim, add adb, mount ~/.android keys ([c57fe85](https://github.com/slmingol/pfsense-cli/commit/c57fe850a71e415d98e98f26f15c99d371a0868f))
+* **firewall:** add declarative alias sync via aliases.yml ([5a69cda](https://github.com/slmingol/pfsense-cli/commit/5a69cdaceceef72684cd1fb93a473241a84eacfb))
+
+### Documentation
+
+* **dhcp:** document dhcp:wol command and add Makefile target ([cac81be](https://github.com/slmingol/pfsense-cli/commit/cac81be6fae25cd0a7c3c9025d5f5d7279b3da9a))
+
+### Continuous Integration
+
+* add workflow_dispatch to release workflow ([eda7f8a](https://github.com/slmingol/pfsense-cli/commit/eda7f8a8f0dcdc934aafda3014e9354f56f3d5a9))
+* publish Docker image to ghcr.io on each release ([1527d66](https://github.com/slmingol/pfsense-cli/commit/1527d669a48d6a7d033f8c0ab493edc066e4b10a))
+
 ## [1.16.1](https://github.com/slmingol/pfsense-cli/compare/v1.16.0...v1.16.1) (2026-11-24)
 
 ### Bug Fixes
