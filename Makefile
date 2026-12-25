@@ -40,7 +40,8 @@ endif
 	cert-list cert-import cert-delete cert-renew cert-check cert-check-schedule cert-check-unschedule cert-check-cron-status cert-renew-wildcard \
 	config-history config-history-prune config-history-schedule config-history-unschedule config-history-cron-status \
 	optics-show dhcp-list dhcp-add dhcp-update dhcp-delete \
-	backup-usb-status backup-usb-now backup-usb-install backup-usb-readme backup-usb-cache-pkgs
+	backup-usb-status backup-usb-now backup-usb-install backup-usb-readme backup-usb-cache-pkgs \
+	watchdog-list watchdog-add watchdog-remove dhcp-wol
 .DEFAULT_GOAL := help
 
 HOST_BUB         ?= docker-host-01-svcs
@@ -650,6 +651,19 @@ cert-renew-wildcard: ## Renew wildcard cert via acme.sh and import into pfSense 
 	fi
 	@DOMAIN="$(DOMAIN)" CERT_NAME="$(CERT_NAME)" DNS_HOOK="$(DNS_HOOK)" \
 	  sh scripts/renew-wildcard-cert.sh
+
+##@ Service Watchdog
+
+watchdog-list: ## List pfSense Service Watchdog entries
+	@$(CLI) watchdog:list
+
+watchdog-add: ## Add service to Watchdog (NAME= [DESCRIPTION=])
+	@if [ -z "$(NAME)" ]; then echo "Error: NAME is required"; exit 1; fi
+	@$(CLI) watchdog:add --name "$(NAME)" $(if $(DESCRIPTION),--description "$(DESCRIPTION)")
+
+watchdog-remove: ## Remove service from Watchdog (NAME=)
+	@if [ -z "$(NAME)" ]; then echo "Error: NAME is required"; exit 1; fi
+	@$(CLI) watchdog:remove --name "$(NAME)"
 
 ##@ Diagnostics
 
