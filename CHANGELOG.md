@@ -1,3 +1,13 @@
+## [1.18.0](https://github.com/slmingol/pfsense-cli/compare/v1.17.0...v1.18.0) (2026-12-25)
+
+### Features
+
+* **watchdog:** add watchdog:list/add/remove commands for Service Watchdog ([9a21299](https://github.com/slmingol/pfsense-cli/commit/9a21299d0bb9fa437f63254ea1bb985eb38792ff))
+
+### Continuous Integration
+
+* bump docker actions to login@v4 and build-push@v7 ([bd7ac3c](https://github.com/slmingol/pfsense-cli/commit/bd7ac3cf868bcad8b025285876c6198f53d5cc1f))
+
 ## [1.17.0](https://github.com/slmingol/pfsense-cli/compare/v1.16.1...v1.17.0) (2026-12-24)
 
 ### Features
