@@ -1,3 +1,9 @@
+## [1.18.1](https://github.com/slmingol/pfsense-cli/compare/v1.18.0...v1.18.1) (2026-12-25)
+
+### Documentation
+
+* **watchdog:** document watchdog:list/add/remove commands in README ([fd09b6d](https://github.com/slmingol/pfsense-cli/commit/fd09b6da21b18a3ca0bc437c0b2edf778e3d40fc))
+
 ## [1.18.0](https://github.com/slmingol/pfsense-cli/compare/v1.17.0...v1.18.0) (2026-12-25)
 
 ### Features
