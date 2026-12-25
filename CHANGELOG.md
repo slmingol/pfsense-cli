@@ -1,3 +1,9 @@
+## [1.19.1](https://github.com/slmingol/pfsense-cli/compare/v1.19.0...v1.19.1) (2026-12-25)
+
+### Documentation
+
+* add IGMP proxy section; update watchdog with igmpproxy + Makefile targets ([fbbc334](https://github.com/slmingol/pfsense-cli/commit/fbbc3340b6597a6baba58d2e7c77c6d81913a82c))
+
 ## [1.19.0](https://github.com/slmingol/pfsense-cli/compare/v1.18.2...v1.19.0) (2026-12-25)
 
 ### Features
