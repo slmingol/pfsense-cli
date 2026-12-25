@@ -17,6 +17,7 @@ const { showOptics } = require('./lib/optics');
 const { listConfigHistory, pruneConfigHistory } = require('./lib/config');
 const { backupStatus, backupNow, backupInstall, writeUsbRecovery, backupCachePkgs } = require('./lib/backup');
 const { pkgcheckInstall } = require('./lib/pkgcheck');
+const { listWatchdog, addWatchdog, removeWatchdog } = require('./lib/watchdog');
 const fs = require('fs');
 const path = require('path');
 const packageJson = require('./package.json');
@@ -1204,6 +1205,49 @@ program
   .action(async (options) => {
     try {
       await pkgcheckInstall({ schedule: options.schedule });
+    } catch (error) {
+      console.error('Error:', error.message);
+      process.exit(1);
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// Service Watchdog commands
+// ---------------------------------------------------------------------------
+
+program
+  .command('watchdog:list')
+  .description('List services monitored by Service Watchdog')
+  .action(async () => {
+    try {
+      await listWatchdog();
+    } catch (error) {
+      console.error('Error:', error.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('watchdog:add')
+  .description('Add a service to Service Watchdog')
+  .requiredOption('-n, --name <name>',        'Service name (e.g. avahi_daemon, unbound, haproxy)')
+  .option('-d, --description <description>',  'Human-readable description')
+  .action(async (options) => {
+    try {
+      await addWatchdog({ name: options.name, description: options.description });
+    } catch (error) {
+      console.error('Error:', error.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('watchdog:remove')
+  .description('Remove a service from Service Watchdog')
+  .requiredOption('-n, --name <name>', 'Service name to remove')
+  .action(async (options) => {
+    try {
+      await removeWatchdog({ name: options.name });
     } catch (error) {
       console.error('Error:', error.message);
       process.exit(1);
