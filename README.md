@@ -1257,6 +1257,25 @@ To switch methods, uncomment the desired line(s) and comment out `notify_via_sla
 - [luckman212 — pfSense package update check gist](https://gist.github.com/luckman212/5e69ecf04e000ace47eb8f760b71e160)
 - [Netgate forum — Auto update check: checks for updates to base system, packages, and sends email alerts](https://forum.netgate.com/topic/137707/auto-update-check-checks-for-updates-to-base-system-packages-and-sends-email-alerts)
 
+### IGMP Proxy (Cross-VLAN Multicast)
+
+IGMP proxy enables mDNS and SSDP (Google Home, Chromecast) to work across VLANs. Without it, Cast devices on IoT VLAN are invisible to clients on other VLANs.
+
+**How it works**: Avahi reflects mDNS (224.0.0.251:5353); IGMP proxy forwards SSDP (239.255.255.250:1900) and other multicast from the IoT upstream interface to downstream VLANs.
+
+**Current config** (applied directly to pfSense config.xml via PHP):
+
+| Interface | Role | Subnet |
+|---|---|---|
+| opt5 (IoT) | upstream | 192.168.40.0/24 + 224.0.0.0/4 |
+| lan (LAN) | downstream | 192.168.7.0/24 |
+| opt3 (Kid) | downstream | 192.168.20.0/24 |
+| opt2 (Parent) | downstream | 192.168.13.0/24 |
+
+The `igmpproxy` service is monitored by Service Watchdog and auto-restarts if it stops.
+
+> pfSense IGMP Proxy has no API endpoint. Config is written directly to `config.xml` and activated via `services_igmpproxy_configure()`.
+
 ### Service Watchdog
 
 pfSense's Service Watchdog package monitors services and restarts them if they stop. `watchdog:list/add/remove` manage the watched service list via the pfSense config.
@@ -1268,13 +1287,16 @@ pfsense watchdog:list
 # Add a service to the watchdog
 pfsense watchdog:add --name avahi_daemon --description "Avahi mDNS Daemon"
 pfsense watchdog:add --name unbound --description "DNS Resolver (Unbound)"
+pfsense watchdog:add --name igmpproxy --description "IGMP Proxy - cross-VLAN multicast"
 pfsense watchdog:add --name haproxy --description "HAProxy Load Balancer"
 
 # Remove a service from the watchdog
 pfsense watchdog:remove --name haproxy
 ```
 
-Service names must match the pfSense service name (the `name` field in `/conf/config.xml`). Common names: `avahi_daemon`, `unbound`, `haproxy`, `wireguard`. VPN services (OpenVPN, WireGuard) are managed separately via the Service Watchdog GUI.
+Makefile targets are also available: `make watchdog-list`, `make watchdog-add NAME=igmpproxy DESCRIPTION="..."`, `make watchdog-remove NAME=igmpproxy`.
+
+Service names must match the pfSense service name (the `name` field in `/conf/config.xml`). Common names: `avahi_daemon`, `unbound`, `igmpproxy`, `haproxy`, `wireguard`. VPN services (OpenVPN, WireGuard) are managed separately via the Service Watchdog GUI.
 
 > **Requirement**: Service Watchdog package must be installed (`System > Package Manager > Available Packages > Service_Watchdog`).
 
