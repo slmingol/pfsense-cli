@@ -117,9 +117,19 @@ A CLI tool to manage DNS, HAProxy, and WireGuard VPN configuration in pfSense vi
    PFSENSE_API_SECRET=your-api-secret
    ```
 
-4. **Build Docker Image**
+4. **Get the Docker Image**
+
+   Pull the pre-built image from GitHub Container Registry (recommended):
    ```bash
-   docker-compose build
+   docker pull ghcr.io/slmingol/pfsense-cli:latest
+   # Use it directly:
+   IMAGE=ghcr.io/slmingol/pfsense-cli:latest make dns-list
+   ```
+
+   Or build locally:
+   ```bash
+   make build
+   # or: podman build -t pfsense-cli .
    ```
 
 5. **Set up shell alias (optional but recommended)**
@@ -342,6 +352,11 @@ make haproxy-disable-resolver NAME=myapp APPLY=true
 # tunnel timeout goes into advanced_backend as a raw HAProxy directive (useful for WebSocket / long-lived connections)
 make haproxy-set-timeouts NAME=ghost-files TUNNEL_TIMEOUT=3600000
 make haproxy-set-timeouts NAME=ghost-files CONNECT_TIMEOUT=5000 SERVER_TIMEOUT=60000 TUNNEL_TIMEOUT=3600000
+
+# Audit all backend server addresses for risk
+# Flags shared hostnames (HIGH RISK: one DNS change affects multiple backends)
+# and service hostnames (reload risk: DNS change triggers HAProxy reload)
+pfsense haproxy:audit
 ```
 
 #### HAProxy watchdog daemon
@@ -599,12 +614,50 @@ make nordvpn-teardown-wg DELETE_TUNNEL=1  # also delete the WireGuard tunnel
 
 pfSense firewall aliases are named groups of IPs, networks, or ports that can be referenced in firewall rules. Managing kill-switch hosts through an alias means adding a new host to the VPN route only requires updating the alias — no new rules are needed.
 
+> **Important**: Use static IPs only in aliases. Hostname entries are resolved by pfSense's `filterdns` daemon, which replaces the entire alias table on each resolution cycle — mixing hostnames and static IPs causes static entries to be wiped when DNS is unavailable. Store the FQDN in the alias entry's `detail` field for reference.
+
+#### Declarative Alias Management (aliases.yml)
+
+The recommended workflow uses `aliases.yml` as a declarative source of truth. Edit the file, then sync to pfSense.
+
+```bash
+# Export current pfSense aliases to aliases.yml (one-time bootstrap)
+make fw-alias-export
+
+# Preview what would change (dry-run, default)
+make fw-alias-sync
+
+# Sync a single alias only
+make fw-alias-sync NAME=ChromeCastDevices
+
+# Apply changes to pfSense
+make fw-alias-sync APPLY=1
+
+# Export to a custom file
+make fw-alias-export FILE=my-aliases.yml
+```
+
+`aliases.yml` format:
+```yaml
+aliases:
+  - name: ChromeCastDevices
+    description: "Chromecast and Google streaming/hub devices"
+    type: host
+    entries:
+      - ip: 192.168.40.10
+        detail: chromecast1.lamolabs.org
+      - ip: 192.168.40.11
+        detail: chromecast2.lamolabs.org
+```
+
+#### Imperative Alias Operations
+
 ```bash
 # List all aliases (or filter by name)
 make fw-alias-list
 make fw-alias-list FILTER=NordVPN
 
-# Add a host to the kill-switch alias
+# Add a host to an alias
 make fw-alias-add-host NAME=RouteThroughNordVPN_WG HOST=192.168.7.7 DETAIL='pi-vpn2'
 
 # Remove a host
@@ -647,6 +700,30 @@ make nat-delete NAT_DESC="Transmission torrent client"
 ```
 
 API endpoints: `GET /api/v2/firewall/nat/port_forwards` (list), `POST/DELETE /api/v2/firewall/nat/port_forward` (create/delete).
+
+### Firewall Rule Management
+
+List and manage pfSense firewall rules directly. Interface names follow pfSense convention (`lan`, `wan`, `opt1`, etc.).
+
+```bash
+# List all firewall rules
+make fw-rule-list
+
+# Filter by description, interface, or type
+make fw-rule-list FILTER=VPN RULE_IFACE=lan RULE_TYPE=pass
+
+# Add a rule — pass TCP from any to an alias on port 443
+make fw-rule-add RULE_TYPE=pass RULE_IFACE=lan RULE_DST=ChromeCastDevices RULE_DST_PORT=443 RULE_PROTO=tcp RULE_DESC="Allow Cast HTTPS"
+
+# Delete by id (from fw-rule-list) or description
+make fw-rule-delete RULE_ID=42
+make fw-rule-delete RULE_DESC="Allow Cast HTTPS"
+
+# Update a rule
+make fw-rule-update RULE_ID=42 RULE_TYPE=block
+```
+
+For policy routing (gateway overrides), pass `RULE_GW=NordVPN_WG_GWGrp` to `fw-rule-add`. Pass `--floating` via `pfsense fw-rule:add --floating` for floating rules.
 
 ### Bulk Operations
 
@@ -856,42 +933,42 @@ docker-compose run --rm pfsense-cli haproxy:route-delete \
 ```
 
 <details>
-<summary><strong>Advanced: Using Docker Compose Directly</strong></summary>
+<summary><strong>Advanced: Direct CLI Usage</strong></summary>
 
-For more control, use docker-compose commands directly:
+For more control, use the `pfsense` CLI directly (or `IMAGE=ghcr.io/slmingol/pfsense-cli:latest make ...` to pull the pre-built image):
 
 ```bash
 # DNS operations
-docker-compose run --rm pfsense-cli list
-docker-compose run --rm pfsense-cli list --filter myhost
-docker-compose run --rm pfsense-cli add --host myserver --domain local.lan --ip 192.168.1.100
-docker-compose run --rm pfsense-cli update --host myserver --domain local.lan --ip 192.168.1.101
-docker-compose run --rm pfsense-cli delete --host myserver --domain local.lan
+pfsense dns:list
+pfsense dns:list --filter myhost
+pfsense dns:add --host myserver --domain local.lan --ip 192.168.1.100
+pfsense dns:update --host myserver --domain local.lan --ip 192.168.1.101
+pfsense dns:delete --host myserver --domain local.lan
 
 # DNS aliases
-docker-compose run --rm pfsense-cli alias:add \
+pfsense dns:alias-add \
   --host myserver --domain local.lan \
   --alias-host www --alias-domain local.lan \
   --description "Web alias"
 
 # HAProxy backends
-docker-compose run --rm pfsense-cli haproxy:list
-docker-compose run --rm pfsense-cli haproxy:add \
+pfsense haproxy:list
+pfsense haproxy:add \
   --name myapp \
   --server-name myapp.example.local \
   --server-address myapp.example.local \
   --server-port 8080
 
 # HAProxy frontends
-docker-compose run --rm pfsense-cli haproxy:frontend-list
-docker-compose run --rm pfsense-cli haproxy:frontend-add \
+pfsense haproxy:frontend-list
+pfsense haproxy:frontend-add \
   --name HomePrivateServers --bind 0.0.0.0:443 --mode http --cert my-wildcard-cert
-docker-compose run --rm pfsense-cli haproxy:frontend-delete --name HomePrivateServers
-docker-compose run --rm pfsense-cli haproxy:frontend-cert \
+pfsense haproxy:frontend-delete --name HomePrivateServers
+pfsense haproxy:frontend-cert \
   --name HomePrivateServers --cert my-wildcard-cert
 
 # HAProxy frontend routes
-docker-compose run --rm pfsense-cli haproxy:route-add \
+pfsense haproxy:route-add \
   --frontend HomePrivateServers \
   --acl myapp \
   --hostname myapp.example.com \

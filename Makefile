@@ -35,7 +35,7 @@ endif
 	add-service delete-service list-hosts help cli-help test-api check-version \
 	wg-status wg-provision wg-apply wg-dry-run wg-teardown \
 	fw-rule-list fw-rule-add fw-rule-delete fw-rule-update \
-	fw-alias-list fw-alias-create fw-alias-add-host fw-alias-remove-host fw-alias-delete \
+	fw-alias-list fw-alias-create fw-alias-add-host fw-alias-remove-host fw-alias-delete fw-alias-sync fw-alias-export \
 	bulk-import bulk-export \
 	cert-list cert-import cert-delete cert-renew cert-check cert-check-schedule cert-check-unschedule cert-check-cron-status cert-renew-wildcard \
 	config-history config-history-prune config-history-schedule config-history-unschedule config-history-cron-status \
@@ -563,6 +563,12 @@ fw-alias-delete: ## Delete a firewall alias (NAME=)
 		exit 1; \
 	fi
 	@$(CLI) fw-alias:delete --name "$(NAME)"
+
+fw-alias-sync: ## Dry-run sync aliases.yml to pfSense (use APPLY=1 to push changes)
+	@$(CLI) fw-alias:sync $(if $(FILE),--file "$(FILE)") $(if $(NAME),--name "$(NAME)") $(if $(APPLY),--apply)
+
+fw-alias-export: ## Export pfSense aliases to aliases.yml (FILE= to override output path)
+	@$(CLI) fw-alias:export-config $(if $(FILE),--file "$(FILE)") $(if $(FILTER),--filter "$(FILTER)")
 
 ##@ Bulk Operations
 
