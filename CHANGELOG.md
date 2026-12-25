@@ -1,3 +1,9 @@
+## [1.18.2](https://github.com/slmingol/pfsense-cli/compare/v1.18.1...v1.18.2) (2026-12-25)
+
+### Documentation
+
+* fill README gaps — alias sync, fw-rules, haproxy audit, ghcr.io ([82d9712](https://github.com/slmingol/pfsense-cli/commit/82d971215c20042cae068608589b9679ccac8157))
+
 ## [1.18.1](https://github.com/slmingol/pfsense-cli/compare/v1.18.0...v1.18.1) (2026-12-25)
 
 ### Documentation
