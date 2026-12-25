@@ -18,6 +18,7 @@ const { listConfigHistory, pruneConfigHistory } = require('./lib/config');
 const { backupStatus, backupNow, backupInstall, writeUsbRecovery, backupCachePkgs } = require('./lib/backup');
 const { pkgcheckInstall } = require('./lib/pkgcheck');
 const { listWatchdog, addWatchdog, removeWatchdog } = require('./lib/watchdog');
+const { configureAvahi, showAvahi } = require('./lib/avahi');
 const fs = require('fs');
 const path = require('path');
 const packageJson = require('./package.json');
@@ -1248,6 +1249,36 @@ program
   .action(async (options) => {
     try {
       await removeWatchdog({ name: options.name });
+    } catch (error) {
+      console.error('Error:', error.message);
+      process.exit(1);
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// Avahi commands
+// ---------------------------------------------------------------------------
+
+program
+  .command('avahi:show')
+  .description('Show current Avahi daemon config (interfaces, reflector, IPv6)')
+  .action(async () => {
+    try {
+      await showAvahi();
+    } catch (error) {
+      console.error('Error:', error.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('avahi:configure')
+  .description('Apply Avahi config: IPv4-only mode (disables link-local AAAA reflection that breaks cross-VLAN Nest Hub connectivity)')
+  .option('--ipv6', 'Enable IPv6 in Avahi (default: disabled)')
+  .option('--publish-aaaa', 'Publish AAAA records on IPv4 interfaces (default: disabled)')
+  .action(async (options) => {
+    try {
+      await configureAvahi({ ipv6: !!options.ipv6, publishAaaa: !!options.publishAaaa });
     } catch (error) {
       console.error('Error:', error.message);
       process.exit(1);

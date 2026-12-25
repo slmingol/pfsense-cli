@@ -1257,6 +1257,22 @@ To switch methods, uncomment the desired line(s) and comment out `notify_via_sla
 - [luckman212 — pfSense package update check gist](https://gist.github.com/luckman212/5e69ecf04e000ace47eb8f760b71e160)
 - [Netgate forum — Auto update check: checks for updates to base system, packages, and sends email alerts](https://forum.netgate.com/topic/137707/auto-update-check-checks-for-updates-to-base-system-packages-and-sends-email-alerts)
 
+### Avahi mDNS Reflector
+
+Avahi reflects mDNS across VLANs so Cast/Nest devices on IoT VLAN are discoverable from other VLANs. It runs on pfSense and is monitored by Service Watchdog.
+
+**IPv4-only mode is required.** With `use-ipv6=yes` (default), Avahi advertises link-local AAAA records for IoT devices. Clients on other VLANs (e.g. VLAN 1337) with global IPv6 try the link-local address first — it's not routable cross-VLAN — and the connection fails. Setting `use-ipv6=no` and `publish-aaaa-on-ipv4=no` forces IPv4-only mDNS reflection.
+
+```bash
+# Show current Avahi config
+make avahi-show
+
+# Apply IPv4-only config and restart Avahi (run after any pfSense reinstall)
+make avahi-configure
+```
+
+This is idempotent — safe to re-run any time Avahi config is reset.
+
 ### IGMP Proxy (Cross-VLAN Multicast)
 
 IGMP proxy enables mDNS and SSDP (Google Home, Chromecast) to work across VLANs. Without it, Cast devices on IoT VLAN are invisible to clients on other VLANs.

@@ -41,7 +41,8 @@ endif
 	config-history config-history-prune config-history-schedule config-history-unschedule config-history-cron-status \
 	optics-show dhcp-list dhcp-add dhcp-update dhcp-delete \
 	backup-usb-status backup-usb-now backup-usb-install backup-usb-readme backup-usb-cache-pkgs \
-	watchdog-list watchdog-add watchdog-remove dhcp-wol
+	watchdog-list watchdog-add watchdog-remove dhcp-wol \
+	avahi-show avahi-configure
 .DEFAULT_GOAL := help
 
 HOST_BUB         ?= docker-host-01-svcs
@@ -651,6 +652,14 @@ cert-renew-wildcard: ## Renew wildcard cert via acme.sh and import into pfSense 
 	fi
 	@DOMAIN="$(DOMAIN)" CERT_NAME="$(CERT_NAME)" DNS_HOOK="$(DNS_HOOK)" \
 	  sh scripts/renew-wildcard-cert.sh
+
+##@ Avahi mDNS
+
+avahi-show: ## Show current Avahi config (interfaces, reflector, IPv6 settings)
+	@$(CLI) avahi:show
+
+avahi-configure: ## Apply IPv4-only Avahi config (fixes cross-VLAN Nest Hub discovery)
+	@$(CLI) avahi:configure
 
 ##@ Service Watchdog
 
