@@ -1180,6 +1180,27 @@ To switch methods, uncomment the desired line(s) and comment out `notify_via_sla
 - [luckman212 — pfSense package update check gist](https://gist.github.com/luckman212/5e69ecf04e000ace47eb8f760b71e160)
 - [Netgate forum — Auto update check: checks for updates to base system, packages, and sends email alerts](https://forum.netgate.com/topic/137707/auto-update-check-checks-for-updates-to-base-system-packages-and-sends-email-alerts)
 
+### Service Watchdog
+
+pfSense's Service Watchdog package monitors services and restarts them if they stop. `watchdog:list/add/remove` manage the watched service list via the pfSense config.
+
+```bash
+# List watched services
+pfsense watchdog:list
+
+# Add a service to the watchdog
+pfsense watchdog:add --name avahi_daemon --description "Avahi mDNS Daemon"
+pfsense watchdog:add --name unbound --description "DNS Resolver (Unbound)"
+pfsense watchdog:add --name haproxy --description "HAProxy Load Balancer"
+
+# Remove a service from the watchdog
+pfsense watchdog:remove --name haproxy
+```
+
+Service names must match the pfSense service name (the `name` field in `/conf/config.xml`). Common names: `avahi_daemon`, `unbound`, `haproxy`, `wireguard`. VPN services (OpenVPN, WireGuard) are managed separately via the Service Watchdog GUI.
+
+> **Requirement**: Service Watchdog package must be installed (`System > Package Manager > Available Packages > Service_Watchdog`).
+
 ## Architecture
 
 <details>
