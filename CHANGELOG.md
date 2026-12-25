@@ -1,3 +1,9 @@
+## [1.20.0](https://github.com/slmingol/pfsense-cli/compare/v1.19.1...v1.20.0) (2026-12-25)
+
+### Features
+
+* add avahi:configure/show commands for IPv4-only mDNS reflection ([970a4e3](https://github.com/slmingol/pfsense-cli/commit/970a4e3c23ff5adb5348377b4a2a380de92d4acf))
+
 ## [1.19.1](https://github.com/slmingol/pfsense-cli/compare/v1.19.0...v1.19.1) (2026-12-25)
 
 ### Documentation
