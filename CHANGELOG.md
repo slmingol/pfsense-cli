@@ -1,3 +1,9 @@
+## [1.20.1](https://github.com/slmingol/pfsense-cli/compare/v1.20.0...v1.20.1) (2026-12-26)
+
+### Bug Fixes
+
+* **deps:** update dependency js-yaml to v5 ([#90](https://github.com/slmingol/pfsense-cli/issues/90)) ([2bbe174](https://github.com/slmingol/pfsense-cli/commit/2bbe174edc1a1589666db4369c34d9251be079a0))
+
 ## [1.20.0](https://github.com/slmingol/pfsense-cli/compare/v1.19.1...v1.20.0) (2026-12-25)
 
 ### Features
